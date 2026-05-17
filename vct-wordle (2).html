@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VCT WORDLE 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #21262d;
+  --border: #30363d;
+  --correct: #238636;
+  --correct-bg: #1a3a1f;
+  --wrong: #3d1f1f;
+  --wrong-border: #6e3030;
+  --close: #7d4e00;
+  --close-bg: #2d1f00;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #ff4655;
+  --accent2: #58a6ff;
+  --font: 'Inter', sans-serif;
+  --title: 'Bebas Neue', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--font);min-height:100vh;
+}
+
+/* ── HEADER ── */
+header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+  position:sticky;top:0;z-index:100;
+}
+.logo{
+  font-family:var(--title);font-size:1.8rem;letter-spacing:4px;
+  background:linear-gradient(135deg,var(--accent),#ff8c55);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-year{font-family:var(--font);font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:3px;margin-left:2px;vertical-align:middle;-webkit-text-fill-color:var(--muted);}
+.header-right{display:flex;align-items:center;gap:12px;}
+#date-badge{font-size:.72rem;color:var(--muted);font-weight:500;}
+.btn-admin{
+  background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+  font-size:.72rem;font-weight:600;padding:6px 14px;cursor:pointer;
+  border-radius:6px;transition:all .15s;letter-spacing:1px;
+}
+.btn-admin:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* ── MAIN ── */
+main{max-width:1100px;margin:0 auto;padding:32px 16px 80px;}
+
+/* ── SEARCH ── */
+.search-wrap{
+  max-width:520px;margin:0 auto 32px;
+  position:relative;
+}
+.search-wrap input{
+  width:100%;background:var(--surface);border:2px solid var(--border);
+  color:var(--text);font-family:var(--font);font-size:1rem;font-weight:500;
+  padding:14px 20px;border-radius:10px;outline:none;
+  transition:border-color .2s;
+}
+.search-wrap input:focus{border-color:var(--accent2);}
+.search-wrap input::placeholder{color:var(--muted);}
+.search-wrap input:disabled{opacity:.4;cursor:not-allowed;}
+#autocomplete{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;z-index:50;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+  display:none;
+}
+.ac-item{
+  padding:10px 20px;cursor:pointer;font-size:.9rem;font-weight:500;
+  display:flex;align-items:center;gap:10px;
+  transition:background .1s;border-bottom:1px solid var(--border);
+}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover,.ac-item.active{background:var(--surface2);}
+.ac-team{font-size:.75rem;color:var(--muted);font-weight:400;}
+.ac-region{font-size:.65rem;padding:2px 6px;border-radius:3px;font-weight:600;letter-spacing:1px;}
+
+/* ── MESSAGE ── */
+#message-banner{
+  text-align:center;font-size:.85rem;font-weight:600;
+  padding:10px 16px;border-radius:8px;margin-bottom:20px;
+  max-width:520px;margin-left:auto;margin-right:auto;
+  transition:opacity .3s;opacity:0;
+}
+#message-banner.show{opacity:1;}
+#message-banner.error{background:#3d1a1a;color:#ff6b6b;border:1px solid #5a2020;}
+#message-banner.success{background:#1a3a1f;color:#56d364;border:1px solid #238636;}
+
+/* ── LEGEND ── */
+.legend{
+  display:flex;gap:20px;justify-content:center;flex-wrap:wrap;
+  margin-bottom:24px;font-size:.75rem;color:var(--muted);
+}
+.legend-item{display:flex;align-items:center;gap:7px;}
+.legend-dot{width:16px;height:16px;border-radius:3px;flex-shrink:0;}
+.legend-dot.correct{background:var(--correct);}
+.legend-dot.close{background:var(--close);}
+.legend-dot.wrong{background:var(--wrong-border);}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;margin-bottom:16px;}
+
+.guess-table{
+  width:100%;border-collapse:separate;border-spacing:0 6px;
+  min-width:760px;
+}
+
+/* header row */
+.guess-table thead th{
+  font-size:.7rem;font-weight:700;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;
+  padding:8px 12px;text-align:center;
+  background:transparent;
+  border-bottom:2px solid var(--border);
+}
+.guess-table thead th:first-child{text-align:left;}
+
+/* guess rows */
+.guess-row td{
+  padding:0;vertical-align:middle;
+  border-top:1px solid transparent;border-bottom:1px solid transparent;
+}
+.guess-row td:first-child{border-left:1px solid transparent;border-radius:8px 0 0 8px;}
+.guess-row td:last-child{border-right:1px solid transparent;border-radius:0 8px 8px 0;}
+
+.cell{
+  padding:10px 12px;text-align:center;
+  font-size:.88rem;font-weight:600;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  min-height:56px;display:flex;align-items:center;justify-content:center;
+  opacity:0;
+  transition:background .3s,border-color .3s;
+}
+.cell.name-cell{
+  text-align:left;justify-content:flex-start;
+  padding-left:16px;font-size:.95rem;font-weight:700;
+  border-left:1px solid var(--border);border-radius:8px 0 0 8px;
+}
+.cell.last-cell{
+  border-right:1px solid var(--border);border-radius:0 8px 8px 0;
+}
+
+/* states */
+.cell.correct{
+  background:var(--correct-bg);border-color:var(--correct);color:#56d364;
+}
+.cell.close{
+  background:var(--close-bg);border-color:#9e6a00;color:#e3b341;
+}
+.cell.wrong{
+  background:var(--wrong);border-color:var(--wrong-border);color:#f47067;
+}
+
+/* arrow for age */
+.arrow{font-size:.85rem;margin-left:4px;opacity:.8;}
+
+/* animate in */
+.cell.reveal{animation:cellReveal .4s ease forwards;}
+@keyframes cellReveal{
+  from{opacity:0;transform:scale(.85);}
+  to{opacity:1;transform:scale(1);}
+}
+
+/* ── RESULT BANNER ── */
+#result-box{
+  display:none;
+  max-width:520px;margin:0 auto 32px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:28px 32px;text-align:center;
+}
+#result-box.show{display:block;}
+.res-icon{font-size:2.5rem;margin-bottom:8px;}
+.res-title{font-family:var(--title);font-size:2rem;letter-spacing:3px;margin-bottom:4px;}
+.res-title.win{color:#56d364;}
+.res-title.lose{color:var(--accent);}
+.res-sub{font-size:.85rem;color:var(--muted);margin-bottom:6px;}
+.res-answer{font-size:1.1rem;font-weight:700;color:var(--accent2);margin-bottom:20px;letter-spacing:2px;}
+.res-next{font-size:.78rem;color:var(--muted);}
+.btn-share{
+  background:linear-gradient(135deg,var(--accent),#ff8c55);
+  border:none;color:#fff;font-family:var(--font);font-size:.85rem;font-weight:700;
+  padding:10px 24px;border-radius:8px;cursor:pointer;margin-top:16px;
+  transition:opacity .2s;
+}
+.btn-share:hover{opacity:.85;}
+
+/* ── EMPTY STATE ── */
+#empty-state{
+  text-align:center;padding:80px 20px;
+}
+.es-icon{font-size:3rem;margin-bottom:16px;}
+.es-title{font-size:1.4rem;font-weight:700;margin-bottom:8px;color:var(--muted);}
+.es-sub{font-size:.85rem;color:var(--muted);line-height:1.8;}
+.es-btn{
+  margin-top:20px;display:inline-block;
+  background:linear-gradient(135deg,var(--accent),#ff8c55);
+  border:none;color:#fff;font-weight:700;font-size:.9rem;
+  padding:12px 28px;border-radius:8px;cursor:pointer;
+}
+
+/* ── GUESS COUNTER ── */
+#guess-counter{
+  text-align:center;font-size:.8rem;color:var(--muted);
+  margin-bottom:16px;font-weight:500;
+}
+#guess-counter strong{color:var(--text);}
+
+/* ── ADMIN ── */
+#admin-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(13,17,23,.98);z-index:200;
+  overflow-y:auto;padding:24px 16px 50px;
+}
+#admin-overlay.show{display:block;}
+.admin-box{
+  max-width:1060px;margin:0 auto;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:28px;
+}
+.admin-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;border-bottom:1px solid var(--border);padding-bottom:16px;
+}
+.admin-ttl{font-family:var(--title);font-size:1.6rem;letter-spacing:3px;color:var(--accent2);}
+.btn-close-admin{
+  background:transparent;border:1px solid var(--accent);color:var(--accent);
+  font-size:.78rem;font-weight:600;padding:7px 16px;cursor:pointer;border-radius:6px;
+}
+
+.tabs{display:flex;gap:0;margin-bottom:22px;border-bottom:2px solid var(--border);}
+.tab{
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);font-family:var(--font);font-size:.85rem;font-weight:600;
+  padding:10px 18px;cursor:pointer;transition:all .2s;margin-bottom:-2px;letter-spacing:1px;
+}
+.tab.on{color:var(--accent2);border-bottom-color:var(--accent2);}
+.panel{display:none;}
+.panel.on{display:block;}
+
+.sec-title{font-size:.78rem;font-weight:700;letter-spacing:3px;color:var(--accent);margin-bottom:10px;text-transform:uppercase;}
+.info-box{
+  font-size:.78rem;color:var(--muted);line-height:1.8;
+  background:rgba(88,166,255,.05);border-left:3px solid var(--accent2);
+  padding:10px 16px;border-radius:0 6px 6px 0;margin-bottom:16px;
+}
+.info-box strong{color:var(--text);}
+.info-box em{color:var(--accent2);}
+
+/* Player table */
+.player-table-wrap{overflow-x:auto;margin-bottom:12px;}
+.player-table{width:100%;border-collapse:collapse;min-width:800px;}
+.player-table thead th{
+  font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:2px;
+  text-align:left;padding:8px 8px;border-bottom:2px solid var(--border);
+  white-space:nowrap;text-transform:uppercase;
+}
+.player-table tbody tr{border-bottom:1px solid rgba(48,54,61,.5);}
+.player-table tbody td{padding:4px 4px;}
+
+.fi{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-family:var(--font);font-size:.8rem;font-weight:500;
+  padding:7px 10px;outline:none;width:100%;border-radius:6px;
+  transition:border-color .15s;
+}
+.fi:focus{border-color:var(--accent2);}
+select.fi option{background:var(--surface2);color:var(--text);}
+
+.btn-del{
+  background:transparent;border:1px solid var(--border);color:var(--accent);
+  font-size:.8rem;cursor:pointer;padding:6px 10px;border-radius:6px;
+  transition:all .15s;white-space:nowrap;
+}
+.btn-del:hover{background:rgba(255,70,85,.1);}
+.btn-add{
+  background:rgba(88,166,255,.06);border:1px dashed var(--accent2);color:var(--accent2);
+  font-family:var(--font);font-size:.8rem;font-weight:600;
+  padding:10px;cursor:pointer;width:100%;border-radius:6px;
+  letter-spacing:1px;transition:all .2s;margin-bottom:4px;
+}
+.btn-add:hover{background:rgba(88,166,255,.12);}
+
+.list-scroll{max-height:400px;overflow-y:auto;margin-bottom:4px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.list-scroll::-webkit-scrollbar{width:5px;}
+.list-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+.row-schedule{display:grid;grid-template-columns:160px 1fr 40px;gap:8px;align-items:center;margin-bottom:7px;}
+.col-sched{display:grid;grid-template-columns:160px 1fr 40px;gap:8px;
+  font-size:.65rem;color:var(--muted);letter-spacing:2px;margin-bottom:5px;text-transform:uppercase;}
+
+.settings-grid{display:flex;flex-direction:column;gap:18px;max-width:400px;}
+.setting-row label{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:7px;text-transform:uppercase;line-height:1.6;}
+.setting-row .fi{max-width:200px;}
+
+.btn-save{
+  background:linear-gradient(135deg,var(--accent),#ff8c55);
+  border:none;color:#fff;font-family:var(--font);font-size:.9rem;font-weight:700;
+  padding:13px 36px;cursor:pointer;transition:opacity .2s;width:100%;
+  margin-top:12px;border-radius:8px;
+}
+.btn-save:hover{opacity:.85;}
+.save-notice{text-align:center;font-size:.75rem;font-weight:600;color:#56d364;letter-spacing:1px;margin-top:10px;opacity:0;transition:opacity .4s;}
+.save-notice.show{opacity:1;}
+
+/* region colors */
+.rAMERICAS{background:rgba(255,70,85,.12);color:#ff6b7a;border:1px solid rgba(255,70,85,.3);}
+.rEMEA{background:rgba(88,166,255,.1);color:#79b8ff;border:1px solid rgba(88,166,255,.25);}
+.rPACIFIC{background:rgba(245,166,35,.1);color:#f0a832;border:1px solid rgba(245,166,35,.25);}
+.rCHINA{background:rgba(255,130,130,.1);color:#ff9090;border:1px solid rgba(255,130,130,.25);}
+.reg-badge{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:baseline;gap:8px;">
+    <span class="logo">VCT·WORDLE</span>
+    <span class="logo-year">2026</span>
+  </div>
+  <div class="header-right">
+    <span id="date-badge"></span>
+    <button class="btn-admin" onclick="openAdmin()">⚙ Admin</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- EMPTY STATE -->
+  <div id="empty-state" style="display:none;">
+    <div class="es-icon">🎮</div>
+    <div class="es-title">Aucun joueur configuré</div>
+    <div class="es-sub">Ouvre le panneau Admin pour ajouter<br>les joueurs VCT 2026 à deviner.</div>
+    <button class="es-btn" onclick="openAdmin()">Ouvrir l'Admin</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="game-area" style="display:none;">
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="🔍  Cherche un joueur VCT..." autocomplete="off" spellcheck="false">
+      <div id="autocomplete"></div>
+    </div>
+
+    <div id="message-banner"></div>
+
+    <!-- Result banner -->
+    <div id="result-box">
+      <div class="res-icon" id="res-icon"></div>
+      <div class="res-title" id="res-title"></div>
+      <div class="res-sub" id="res-sub"></div>
+      <div class="res-answer" id="res-answer"></div>
+      <div class="res-next">Reviens demain pour un nouveau joueur !</div>
+      <button class="btn-share" onclick="shareResult()">📋 Partager mon résultat</button>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot correct"></div><span>Correct</span></div>
+      <div class="legend-item"><div class="legend-dot close"></div><span>Proche (âge ±2)</span></div>
+      <div class="legend-item"><div class="legend-dot wrong"></div><span>Incorrect</span></div>
+    </div>
+
+    <!-- Guess counter -->
+    <div id="guess-counter"></div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table class="guess-table">
+        <thead>
+          <tr>
+            <th style="min-width:120px;">Joueur</th>
+            <th style="min-width:110px;">Équipe</th>
+            <th style="min-width:100px;">Région</th>
+            <th style="min-width:110px;">Rôle</th>
+            <th style="min-width:120px;">Nationalité</th>
+            <th style="min-width:70px;">Âge</th>
+            <th style="min-width:120px;">Agent Phare</th>
+          </tr>
+        </thead>
+        <tbody id="guess-tbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ADMIN -->
+<div id="admin-overlay">
+  <div class="admin-box">
+    <div class="admin-hdr">
+      <div class="admin-ttl">⚙ PANNEAU ADMIN</div>
+      <button class="btn-close-admin" onclick="closeAdmin()">✕ Fermer</button>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('players',this)">JOUEURS</button>
+      <button class="tab" onclick="switchTab('schedule',this)">CALENDRIER</button>
+      <button class="tab" onclick="switchTab('settings',this)">PARAMÈTRES</button>
+    </div>
+
+    <!-- TAB JOUEURS -->
+    <div class="panel on" id="tab-players">
+      <div class="sec-title">Base de joueurs VCT 2026</div>
+      <div class="info-box">
+        Remplis toutes les colonnes — elles servent à la comparaison.<br>
+        • <strong>IGN</strong> : pseudo en jeu, ex : <em>ASPAS</em> (minuscules acceptées, converties automatiquement)<br>
+        • <strong>Rôle</strong> : Duelist / Initiator / Controller / Sentinel / Flex<br>
+        • <strong>Âge</strong> : en années (±2 = orange). &nbsp;• <strong>Agent phare</strong> : ex : <em>Jett</em>
+      </div>
+      <div class="player-table-wrap">
+        <div class="list-scroll">
+          <table class="player-table">
+            <thead>
+              <tr>
+                <th>IGN</th><th>Équipe</th><th>Région</th><th>Rôle</th>
+                <th>Nationalité</th><th>Âge</th><th>Agent Phare</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="player-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addPlayerRow()">+ Ajouter un joueur</button>
+    </div>
+
+    <!-- TAB CALENDRIER -->
+    <div class="panel" id="tab-schedule">
+      <div class="sec-title">Calendrier manuel (optionnel)</div>
+      <div class="info-box">
+        Force un joueur précis pour une date donnée.<br>
+        • <strong>Date</strong> : format <em>YYYY-MM-DD</em> &nbsp;• <strong>IGN</strong> : doit correspondre exactement à un joueur de la liste
+      </div>
+      <div class="col-sched"><span>Date (YYYY-MM-DD)</span><span>IGN du joueur</span><span></span></div>
+      <div class="list-scroll" id="schedule-list" style="max-height:260px;"></div>
+      <button class="btn-add" onclick="addScheduleRow()">+ Ajouter une date</button>
+    </div>
+
+    <!-- TAB PARAMÈTRES -->
+    <div class="panel" id="tab-settings">
+      <div class="sec-title">Paramètres du jeu</div>
+      <div class="settings-grid">
+        <div class="setting-row">
+          <label>Tentatives maximum (défaut : 8)</label>
+          <input class="fi" id="s-maxguesses" type="number" min="3" max="20" value="8">
+        </div>
+        <div class="setting-row">
+          <label>Mot de passe admin<br><span style="color:var(--muted);font-size:.65rem;font-weight:400;">Laisser vide = pas de protection</span></label>
+          <input class="fi" id="s-adminpwd" type="password" placeholder="Mot de passe...">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-save" onclick="saveAdmin()">💾 Enregistrer et appliquer</button>
+    <div class="save-notice" id="save-notice">✓ Sauvegardé avec succès !</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════
+const STORE_KEY='vct_loldle_data';
+function loadData(){
+  try{const r=localStorage.getItem(STORE_KEY);if(r)return JSON.parse(r);}catch(e){}
+  return{players:[],schedule:{},maxGuesses:8,adminPwd:''};
+}
+function saveData(d){localStorage.setItem(STORE_KEY,JSON.stringify(d));}
+
+// ═══════════════════════════════════════════
+//  DATE & JOUEUR DU JOUR
+// ═══════════════════════════════════════════
+function getTodayKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getDailyPlayer(data){
+  if(!data.players||!data.players.length)return null;
+  const key=getTodayKey();
+  if(data.schedule&&data.schedule[key]){
+    const f=data.players.find(p=>p.ign===data.schedule[key].toUpperCase());
+    if(f)return f;
+  }
+  let hash=0;
+  for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
+  return data.players[hash%data.players.length];
+}
+
+// ═══════════════════════════════════════════
+//  ÉTAT
+// ═══════════════════════════════════════════
+let G={target:null,guesses:[],done:false,won:false,maxGuesses:8,data:null};
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+function init(){
+  const data=loadData();
+  G.data=data;
+  const today=getTodayKey();
+  const [y,m,d]=today.split('-');
+  const months=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  document.getElementById('date-badge').textContent=`${d} ${months[+m-1]} ${y}`;
+
+  const player=getDailyPlayer(data);
+  if(!player){
+    document.getElementById('empty-state').style.display='block';
+    document.getElementById('game-area').style.display='none';
+    return;
+  }
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('game-area').style.display='block';
+
+  G.target=player;
+  G.guesses=[];
+  G.done=false;G.won=false;
+  G.maxGuesses=data.maxGuesses||8;
+  document.getElementById('guess-tbody').innerHTML='';
+  updateCounter();
+
+  // Restore
+  const saved=JSON.parse(localStorage.getItem('vct_loldle_state_'+today)||'null');
+  if(saved&&saved.targetIGN===G.target.ign){
+    G.done=saved.done;G.won=saved.won;
+    for(const ign of saved.guesses){
+      const p=data.players.find(x=>x.ign===ign);
+      if(p) addGuessRow(p,false);
+    }
+    G.guesses=saved.guesses;
+    if(G.done) showResult();
+  }
+
+  setupSearch();
+}
+
+// ═══════════════════════════════════════════
+//  SEARCH / AUTOCOMPLETE
+// ═══════════════════════════════════════════
+let acIdx=-1;
+
+function setupSearch(){
+  const inp=document.getElementById('search-input');
+  const ac=document.getElementById('autocomplete');
+  inp.disabled=G.done;
+
+  inp.addEventListener('input',()=>{
+    const q=inp.value.trim().toUpperCase();
+    if(!q){ac.style.display='none';return;}
+    const already=new Set(G.guesses);
+    const matches=G.data.players.filter(p=>
+      p.ign.startsWith(q)&&!already.has(p.ign)
+    ).slice(0,8);
+    if(!matches.length){ac.style.display='none';return;}
+    acIdx=-1;
+    ac.innerHTML='';
+    matches.forEach((p,i)=>{
+      const div=document.createElement('div');
+      div.className='ac-item';
+      div.innerHTML=`
+        <strong>${p.ign}</strong>
+        <span class="ac-team">${p.team||''}</span>
+        <span class="ac-region reg-badge r${p.region}">${p.region||''}</span>
+      `;
+      div.onmousedown=e=>{e.preventDefault();selectPlayer(p);};
+      ac.appendChild(div);
+    });
+    ac.style.display='block';
+  });
+
+  inp.addEventListener('keydown',e=>{
+    const items=ac.querySelectorAll('.ac-item');
+    if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,items.length-1);highlightAC(items);}
+    else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,0);highlightAC(items);}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(acIdx>=0&&items[acIdx]){items[acIdx].dispatchEvent(new Event('mousedown'));}
+      else{
+        // Try to match exact
+        const q=inp.value.trim().toUpperCase();
+        const p=G.data.players.find(x=>x.ign===q&&!G.guesses.includes(x.ign));
+        if(p)selectPlayer(p);
+        else showMsg('Joueur introuvable ou déjà essayé.','error');
+      }
+    }
+    else if(e.key==='Escape'){ac.style.display='none';}
+  });
+
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.search-wrap'))ac.style.display='none';
+  });
+}
+
+function highlightAC(items){
+  items.forEach((it,i)=>it.classList.toggle('active',i===acIdx));
+  if(acIdx>=0)items[acIdx].scrollIntoView({block:'nearest'});
+}
+
+function selectPlayer(p){
+  const inp=document.getElementById('search-input');
+  const ac=document.getElementById('autocomplete');
+  inp.value='';ac.style.display='none';acIdx=-1;
+  submitGuess(p);
+}
+
+// ═══════════════════════════════════════════
+//  GUESS LOGIC
+// ═══════════════════════════════════════════
+function submitGuess(p){
+  if(G.done)return;
+  if(G.guesses.includes(p.ign)){showMsg('Déjà essayé !','error');return;}
+  G.guesses.push(p.ign);
+  addGuessRow(p,true);
+  G.won=p.ign===G.target.ign;
+  if(G.won||G.guesses.length>=G.maxGuesses){
+    G.done=true;
+    document.getElementById('search-input').disabled=true;
+    setTimeout(showResult,600);
+  }
+  updateCounter();
+  persistState();
+}
+
+function addGuessRow(p,animate){
+  const tbody=document.getElementById('guess-tbody');
+  const t=G.target;
+  const tr=document.createElement('tr');
+  tr.className='guess-row';
+
+  const fields=[
+    {val:p.ign,       state: p.ign===t.ign?'correct':'wrong',        last:false, isName:true},
+    {val:p.team,      state: p.team&&t.team&&p.team===t.team?'correct':'wrong', last:false},
+    {val:p.region,    state: p.region===t.region?'correct':'wrong',  last:false},
+    {val:p.role,      state: p.role===t.role?'correct':'wrong',      last:false},
+    {val:p.nationality,state:p.nationality&&t.nationality&&p.nationality.toLowerCase()===t.nationality.toLowerCase()?'correct':'wrong',last:false},
+    {val:p.age,       state: ageState(p.age,t.age),                   last:false, isAge:true, targetAge:t.age},
+    {val:p.agent,     state: p.agent&&t.agent&&p.agent.toLowerCase()===t.agent.toLowerCase()?'correct':'wrong', last:true},
+  ];
+
+  fields.forEach((f,i)=>{
+    const td=document.createElement('td');
+    const cell=document.createElement('div');
+    cell.className='cell'+(f.isName?' name-cell':'')+(f.last?' last-cell':'')+' '+f.state;
+    let display=f.val||'—';
+    if(f.isAge&&f.val){
+      const ta=parseInt(t.age)||0;const pa=parseInt(f.val)||0;
+      const arrow=pa<ta?' ↑':pa>ta?' ↓':'';
+      display=f.val+arrow;
+    }
+    cell.textContent=display;
+    if(animate){
+      cell.style.opacity='0';
+      setTimeout(()=>{cell.classList.add('reveal');},i*100);
+    } else {
+      cell.style.opacity='1';
+    }
+    td.appendChild(cell);
+    tr.appendChild(td);
+  });
+
+  // Prepend (newest on top)
+  if(tbody.firstChild)tbody.insertBefore(tr,tbody.firstChild);
+  else tbody.appendChild(tr);
+}
+
+function ageState(guessAge,targetAge){
+  const g=parseInt(guessAge)||0;const t=parseInt(targetAge)||0;
+  if(!g||!t)return'wrong';
+  if(g===t)return'correct';
+  if(Math.abs(g-t)<=2)return'close';
+  return'wrong';
+}
+
+// ═══════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════
+function updateCounter(){
+  const el=document.getElementById('guess-counter');
+  if(G.guesses.length===0){el.textContent='';return;}
+  el.innerHTML=`<strong>${G.guesses.length}</strong> / ${G.maxGuesses} tentative${G.guesses.length>1?'s':''}`;
+}
+
+let msgT;
+function showMsg(txt,type='error',duration=2000){
+  const el=document.getElementById('message-banner');
+  el.textContent=txt;el.className=`show ${type}`;
+  clearTimeout(msgT);msgT=setTimeout(()=>{el.className='';},duration);
+}
+
+function showResult(){
+  const box=document.getElementById('result-box');
+  box.classList.add('show');
+  document.getElementById('res-icon').textContent=G.won?'🏆':'💀';
+  const title=document.getElementById('res-title');
+  title.textContent=G.won?'GG !':'DOMMAGE';
+  title.className='res-title '+(G.won?'win':'lose');
+  document.getElementById('res-sub').textContent=G.won
+    ?`Trouvé en ${G.guesses.length} tentative${G.guesses.length>1?'s':''} !`
+    :`Tu n'as pas trouvé en ${G.maxGuesses} tentatives.`;
+  document.getElementById('res-answer').textContent=G.target.ign
+    +' — '+G.target.team+' ('+G.target.region+')';
+}
+
+function shareResult(){
+  const emojis=G.guesses.map(ign=>{
+    const p=G.data.players.find(x=>x.ign===ign);
+    return p&&p.ign===G.target.ign?'🟩':'🟥';
+  }).join('');
+  const text=`VCT Wordle ${getTodayKey()}\n${G.won?G.guesses.length+'/'+G.maxGuesses:'X/'+G.maxGuesses}\n${emojis}\nvctwordle.gg`;
+  navigator.clipboard.writeText(text).then(()=>showMsg('Copié dans le presse-papier !','success',2000))
+    .catch(()=>alert(text));
+}
+
+// ═══════════════════════════════════════════
+//  PERSISTENCE
+// ═══════════════════════════════════════════
+function persistState(){
+  localStorage.setItem('vct_loldle_state_'+getTodayKey(),JSON.stringify({
+    targetIGN:G.target.ign,guesses:G.guesses,done:G.done,won:G.won
+  }));
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════
+function openAdmin(){
+  const data=loadData();
+  if(data.adminPwd){
+    const pwd=prompt('Mot de passe admin :');
+    if(pwd!==data.adminPwd){alert('Mot de passe incorrect.');return;}
+  }
+  renderAdminPlayers(data);
+  renderAdminSchedule(data);
+  document.getElementById('s-maxguesses').value=data.maxGuesses||8;
+  document.getElementById('s-adminpwd').value=data.adminPwd||'';
+  document.getElementById('admin-overlay').classList.add('show');
+}
+function closeAdmin(){document.getElementById('admin-overlay').classList.remove('show');}
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');
+  if(btn)btn.classList.add('on');
+}
+
+// ── JOUEURS ──
+const ROLES=['Duelist','Initiator','Controller','Sentinel','Flex'];
+const REGIONS=['AMERICAS','EMEA','PACIFIC','CHINA'];
+
+function renderAdminPlayers(data){
+  const tbody=document.getElementById('player-tbody');
+  tbody.innerHTML='';
+  (data.players||[]).forEach(p=>tbody.appendChild(makePlayerRow(p)));
+}
+
+function makePlayerRow(p={}){
+  const tr=document.createElement('tr');
+  function td(el){const c=document.createElement('td');c.appendChild(el);return c;}
+
+  const ignI=document.createElement('input');
+  ignI.className='fi';ignI.type='text';ignI.placeholder='ASPAS';
+  ignI.value=p.ign||'';ignI.maxLength=24;ignI.style.minWidth='85px';
+  ignI.addEventListener('input',function(){
+    const s=this.selectionStart;
+    this.value=this.value.toUpperCase();
+    this.setSelectionRange(s,s);
+  });
+
+  const teamI=document.createElement('input');
+  teamI.className='fi';teamI.type='text';teamI.placeholder='Team';
+  teamI.value=p.team||'';teamI.style.minWidth='95px';
+
+  const regS=document.createElement('select');regS.className='fi';
+  REGIONS.forEach(r=>{
+    const o=document.createElement('option');o.value=r;o.textContent=r;
+    if(r===p.region)o.selected=true;regS.appendChild(o);
+  });regS.style.minWidth='100px';
+
+  const roleS=document.createElement('select');roleS.className='fi';
+  ROLES.forEach(r=>{
+    const o=document.createElement('option');o.value=r;o.textContent=r;
+    if(r===p.role)o.selected=true;roleS.appendChild(o);
+  });roleS.style.minWidth='100px';
+
+  const natI=document.createElement('input');
+  natI.className='fi';natI.type='text';natI.placeholder='Brésilien';
+  natI.value=p.nationality||'';natI.style.minWidth='100px';
+
+  const ageI=document.createElement('input');
+  ageI.className='fi';ageI.type='number';ageI.placeholder='22';
+  ageI.value=p.age||'';ageI.min=14;ageI.max=40;ageI.style.minWidth='58px';
+
+  const agentI=document.createElement('input');
+  agentI.className='fi';agentI.type='text';agentI.placeholder='Jett';
+  agentI.value=p.agent||'';agentI.style.minWidth='85px';
+
+  const del=document.createElement('button');
+  del.className='btn-del';del.textContent='✕';del.onclick=()=>tr.remove();
+
+  tr.appendChild(td(ignI));tr.appendChild(td(teamI));tr.appendChild(td(regS));
+  tr.appendChild(td(roleS));tr.appendChild(td(natI));tr.appendChild(td(ageI));
+  tr.appendChild(td(agentI));tr.appendChild(td(del));
+  return tr;
+}
+
+function addPlayerRow(){
+  const tbody=document.getElementById('player-tbody');
+  const tr=makePlayerRow({region:'AMERICAS',role:'Duelist'});
+  tbody.appendChild(tr);
+  tbody.scrollTop=tbody.scrollHeight;
+  tr.querySelector('input').focus();
+}
+
+function readPlayers(){
+  const players=[];
+  document.querySelectorAll('#player-tbody tr').forEach(tr=>{
+    const inputs=tr.querySelectorAll('input');
+    const selects=tr.querySelectorAll('select');
+    const ign=inputs[0].value.trim().toUpperCase();
+    const team=inputs[1].value.trim();
+    const region=selects[0].value;
+    const role=selects[1].value;
+    const nationality=inputs[2].value.trim();
+    const age=inputs[3].value.trim();
+    const agent=inputs[4].value.trim();
+    if(ign)players.push({ign,team,region,role,nationality,age,agent});
+  });
+  return players;
+}
+
+// ── SCHEDULE ──
+function renderAdminSchedule(data){
+  const list=document.getElementById('schedule-list');
+  list.innerHTML='';
+  Object.entries(data.schedule||{}).sort().forEach(([date,ign])=>list.appendChild(makeScheduleRow(date,ign)));
+}
+function makeScheduleRow(date,ign){
+  const div=document.createElement('div');div.className='row-schedule';
+  const dI=document.createElement('input');
+  dI.className='fi';dI.type='text';dI.placeholder='2026-06-01';dI.value=date||'';
+  const iI=document.createElement('input');
+  iI.className='fi';iI.type='text';iI.placeholder='ASPAS';iI.value=ign||'';
+  iI.addEventListener('input',function(){const s=this.selectionStart;this.value=this.value.toUpperCase();this.setSelectionRange(s,s);});
+  const del=document.createElement('button');
+  del.className='btn-del';del.textContent='✕';del.onclick=()=>div.remove();
+  div.appendChild(dI);div.appendChild(iI);div.appendChild(del);
+  return div;
+}
+function addScheduleRow(){
+  const list=document.getElementById('schedule-list');
+  list.appendChild(makeScheduleRow('',''));
+  list.scrollTop=list.scrollHeight;
+}
+function readSchedule(){
+  const s={};
+  document.querySelectorAll('#schedule-list .row-schedule').forEach(row=>{
+    const [dI,iI]=row.querySelectorAll('input');
+    const date=dI.value.trim();const ign=iI.value.trim().toUpperCase();
+    if(date&&ign)s[date]=ign;
+  });
+  return s;
+}
+
+// ── SAVE ──
+function saveAdmin(){
+  const data=loadData();
+  data.players=readPlayers();
+  data.schedule=readSchedule();
+  data.maxGuesses=parseInt(document.getElementById('s-maxguesses').value)||8;
+  data.adminPwd=document.getElementById('s-adminpwd').value;
+  saveData(data);
+  const n=document.getElementById('save-notice');
+  n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2500);
+  setTimeout(()=>{closeAdmin();init();},700);
+}
+
+// ═══════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
